@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Дашборд{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h2>Мои задачи</h2>
+    <button class="btn-primary" id="add-task-btn">+ Новая задача</button>
+</div>
+
+<div class="kanban-board">
+    <div class="column" id="col-todo" data-status="todo">
+        <h3>Todo</h3>
+        <div class="task-list"></div>
+    </div>
+    <div class="column" id="col-in_progress" data-status="in_progress">
+        <h3>In Progress</h3>
+        <div class="task-list"></div>
+    </div>
+    <div class="column" id="col-done" data-status="done">
+        <h3>Done</h3>
+        <div class="task-list"></div>
+    </div>
+</div>
+{% endblock %}
