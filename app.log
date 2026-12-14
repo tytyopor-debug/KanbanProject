@@ -224,3 +224,8 @@
 2026-12-15 01:01:29,100 [INFO] [BG] Notification sent: user=1, task="Test1" -> todo
 2026-12-15 01:01:29,929 [INFO] 127.0.0.1 - - [15/Dec/2026 01:01:29] "PUT /api/tasks/1 HTTP/1.1" 200 -
 2026-12-15 01:01:31,930 [INFO] [BG] Notification sent: user=1, task="Test1" -> in_progress
+2026-12-15 01:05:58,368 [INFO]  * Detected change in 'C:\\Users\\NewUser\\Desktop\\KanbanProject\\app.py', reloading
+2026-12-15 01:05:58,564 [INFO]  * Restarting with stat
+2026-12-15 01:06:01,852 [INFO] 127.0.0.1 - - [15/Dec/2026 01:06:01] "GET / HTTP/1.1" 200 -
+2026-12-15 01:06:02,225 [INFO] 127.0.0.1 - - [15/Dec/2026 01:06:02] "GET /static/css/style.css HTTP/1.1" 200 -
+2026-12-15 01:06:02,256 [INFO] 127.0.0.1 - - [15/Dec/2026 01:06:02] "GET /static/js/app.js HTTP/1.1" 200 -

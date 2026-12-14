@@ -1,31 +1,52 @@
-from flask import Flask, render_template, jsonify, request
-from flask_jwt_extended import JWTManager, create_access_token, jwt_required, get_jwt_identity
-from werkzeug.security import generate_password_hash, check_password_hash
+import os
+import sys
 import threading
 import time
 import logging
+import webbrowser
+
+from flask import Flask, render_template, jsonify, request
+from flask_jwt_extended import JWTManager, create_access_token, jwt_required, get_jwt_identity
+from werkzeug.security import generate_password_hash, check_password_hash
 
 from models import db
 from repositories import user_repo, task_repo
 
-# Логирование (пригодится и для Шага 5)
-logging.basicConfig(
-    filename='app.log',
-    level=logging.INFO,
-    format='%(asctime)s [%(levelname)s] %(message)s'
-)
+# --- Пути для PyInstaller ---
+def resource_path(rel):
+    base = getattr(sys, '_MEIPASS', os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(base, rel)
 
-app = Flask(__name__)
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///app.db'
+# База данных рядом с .exe (или рядом с app.py в режиме разработки)
+if getattr(sys, 'frozen', False):
+    BASE_DIR = os.path.dirname(sys.executable)
+else:
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+DB_PATH = os.path.join(BASE_DIR, 'app.db')
+
+app = Flask(
+    __name__,
+    template_folder=resource_path('templates'),
+    static_folder=resource_path('static')
+)
+app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{DB_PATH}'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['JWT_SECRET_KEY'] = 'super-secret-key-change-in-production'
 
 db.init_app(app)
 jwt = JWTManager(app)
 
+# --- Логирование ---
+logging.basicConfig(
+    filename=os.path.join(BASE_DIR, 'app.log'),
+    level=logging.INFO,
+    format='%(asctime)s [%(levelname)s] %(message)s'
+)
+
 # --- Фоновая задача (уведомление) ---
 def send_notification(user_id, task_title, status):
-    time.sleep(2)  # имитация отправки письма
+    time.sleep(2)
     msg = f'[BG] Notification sent: user={user_id}, task="{task_title}" -> {status}'
     print(msg)
     logging.info(msg)
@@ -80,7 +101,6 @@ def create_task():
     user_id = int(get_jwt_identity())
     data = request.get_json()
     task = task_repo.create_task(user_id, data['title'])
-    # Фоновая отправка уведомления (не блокирует ответ)
     threading.Thread(
         target=send_notification,
         args=(user_id, task.title, task.status),
@@ -95,7 +115,6 @@ def update_task(task_id):
     task = task_repo.update_status(task_id, data['status'])
     if not task:
         return jsonify({"error": "Задача не найдена"}), 404
-    # Фоновая отправка уведомления
     threading.Thread(
         target=send_notification,
         args=(int(get_jwt_identity()), task.title, task.status),
@@ -116,10 +135,6 @@ def ai_advice():
     return jsonify({"advice": advice})
 
 def analyze_with_llm(titles):
-    """
-    Заглушка LLM: анализирует задачи и возвращает осмысленный ответ.
-    Для реальной интеграции с OpenAI/Ollama замените тело функции на вызов API.
-    """
     lines = '\n'.join(f'- {t}' for t in titles)
     return (
         f"Анализ приоритетов для задач в работе:\n{lines}\n\n"
@@ -133,4 +148,6 @@ with app.app_context():
     db.create_all()
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    # Автозапуск браузера через 1.5 секунды
+    threading.Timer(1.5, lambda: webbrowser.open('http://127.0.0.1:5000')).start()
+    app.run(debug=False, host='127.0.0.1', port=5000)
