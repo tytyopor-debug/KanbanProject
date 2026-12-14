@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-
 {% block title %}Вход{% endblock %}
 
 {% block content %}
@@ -20,4 +19,24 @@
         <p class="auth-link">Нет аккаунта? <a href="{{ url_for('register_page') }}">Зарегистрироваться</a></p>
     </div>
 </div>
+
+<script>
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({username, password})
+    });
+    if (res.ok) {
+        const data = await res.json();
+        localStorage.setItem('access_token', data.access_token);
+        window.location.href = '/dashboard';
+    } else {
+        alert('Неверный логин или пароль');
+    }
+});
+</script>
 {% endblock %}

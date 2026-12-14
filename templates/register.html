@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-
 {% block title %}Регистрация{% endblock %}
 
 {% block content %}
@@ -20,4 +19,24 @@
         <p class="auth-link">Уже есть аккаунт? <a href="{{ url_for('login_page') }}">Войти</a></p>
     </div>
 </div>
+
+<script>
+document.getElementById('register-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    const res = await fetch('/api/register', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({username, password})
+    });
+    if (res.ok) {
+        alert('Регистрация успешна! Теперь войдите.');
+        window.location.href = '/login';
+    } else {
+        const err = await res.json();
+        alert('Ошибка: ' + (err.error || 'не удалось зарегистрироваться'));
+    }
+});
+</script>
 {% endblock %}

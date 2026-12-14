@@ -1,11 +1,13 @@
 {% extends "base.html" %}
-
 {% block title %}Дашборд{% endblock %}
 
 {% block content %}
 <div class="dashboard-header">
     <h2>Мои задачи</h2>
-    <button class="btn-primary" id="add-task-btn">+ Новая задача</button>
+    <div style="display:flex; gap:10px;">
+        <button class="btn-primary" id="add-task-btn">+ Новая задача</button>
+        <button class="btn-primary" id="ai-btn" style="background:#6f42c1;">Совет от ИИ</button>
+    </div>
 </div>
 
 <div class="kanban-board">
@@ -20,6 +22,15 @@
     <div class="column" id="col-done" data-status="done">
         <h3>Done</h3>
         <div class="task-list"></div>
+    </div>
+</div>
+
+<!-- Модальное окно для ИИ -->
+<div id="ai-modal" class="modal hidden">
+    <div class="modal-content">
+        <button id="close-modal" style="position:absolute;top:10px;right:15px;background:none;border:none;font-size:1.5rem;cursor:pointer;">&times;</button>
+        <h3>Совет от ИИ</h3>
+        <pre id="ai-text" style="white-space:pre-wrap; font-family:inherit;"></pre>
     </div>
 </div>
 {% endblock %}

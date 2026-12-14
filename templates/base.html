@@ -4,15 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Канбан-доска{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
     <nav class="navbar">
         <div class="logo">TaskBoard</div>
         <div class="nav-links">
-            <a href="{{ url_for('dashboard_page') }}">Доска</a>
-            <a href="{{ url_for('admin_page') }}">Админ-панель</a>
-            <a href="{{ url_for('login_page') }}" id="logout-btn">Выйти</a>
+            <a href="/dashboard">Доска</a>
+            <a href="/admin">Админ-панель</a>
+            <a href="/login" id="logout-btn">Выйти</a>
         </div>
     </nav>
 
@@ -20,6 +20,6 @@
         {% block content %}{% endblock %}
     </main>
 
-    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script src="/static/js/app.js"></script>
 </body>
 </html>
